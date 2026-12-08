@@ -25,6 +25,8 @@ bump-pointer-allocator/
 │   └── active_registry.c        # 注册表实现（双向有序链表）
 ├── tests/
 │   └── demo_registry.c          # 集成测试：分配 → 释放 → 注册表注销
+├── scripts/
+│   └── run_verify.sh            # 一键编译运行验证脚本
 ├── LICENSE                      # MIT 开源协议
 └── README.md
 ```
@@ -42,7 +44,29 @@ gcc -std=c11 -Iinclude tests/demo_registry.c src/active_registry.c -o demo
 gcc -std=c11 -fsyntax-only src/Pro_Bump_Pointer.c
 ```
 
-在 Ubuntu 22.04 / VirtualBox 环境下验证。
+也可以直接运行一键验证脚本：
+
+```bash
+bash scripts/run_verify.sh
+```
+
+## 验证结果
+
+已在 **VirtualBox / Ubuntu 22.04（gcc 12.3.0）** 实际编译运行通过（2026-12-08）：
+
+```
+=== 1. 基础版语法检查 src/Pro_Bump_Pointer.c ===
+[OK] 基础版语法检查通过（有 2 个指针/整数隐式转换警告，见「已知限制」）
+
+=== 2. 编译完整版集成测试 ===
+[OK] 编译成功（无警告）
+
+=== 3. 运行集成测试 demo ===
+p1=0x...0030  p2=0x...0080      # bump_alloc 分配成功，地址 16 字节对齐
+5cf...0080已占用                  # bump_free 时在注册表中命中并注销
+5cf...0030已占用
+[退出码] 0
+```
 
 ## 核心 API
 
